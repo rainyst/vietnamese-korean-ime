@@ -42,12 +42,13 @@ Non-goals
 Current evidence and baseline
 
 - The current workspace is the governance/bootstrap prototype and has unrelated uncommitted bootstrap work. Do not reset, clean, or repurpose it.
-- Private GitHub repository `rainyst/vietnamese-korean-ime` is created; initial push and GitHub workflow execution are pending. The working tree includes the governance bundle, Android build scaffold, first installable IME service, and local CI/release workflow changes. No commit or remote push has been made.
+- The public GitHub repository `rainyst/vietnamese-korean-ime` is live; initial commit `54c862a37198332ca2e0f3e7d4a5d2718904fe2e` is pushed. Hosted Android CI passed and uploaded the 14-day debug APK artifact.
 - Bootstrap verification: source unittest suite — 5 passed; source policy validator — passed; `uv lock --project env --check` and shell syntax checks — passed; generated project validator — passed when run from the generated project directory.
 - WSL user-space JDK/Android SDK/Gradle and Windows D: SDK/AVD are provisioned; see environment evidence below. No sudo/admin install was needed.
 - The first Android app slice exists and passed `./gradlew test assembleDebug`, AVD installation, and IME selection; see environment evidence below.
-- The user's GitHub subscription tier is not exposed in the available account API response. Do not upgrade billing or alter repository visibility; verify branch-rule/auto-merge availability after the initial push. If unavailable, retain PR CI/artifacts and use human-approved merges.
-- The user explicitly approved creating a private GitHub repository, publishing this project there, PR CI with APK artifacts, tag-triggered GitHub Releases, and risk-gated auto-merge where the account plan supports protected branch rules. Never change visibility, upgrade billing, or publish to Play without separate approval.
+- Public repository visibility was explicitly approved; billing was not changed. Auto-merge is enabled and `main` protection was successfully configured.
+- The user explicitly approved making the project public, publishing this project, PR CI with APK artifacts, tag-triggered GitHub Releases, and risk-gated auto-merge. Never alter billing or publish to Play without separate approval.
+- The protected `main` branch requires a PR, current `android-ci` and `governance-validation` checks, resolved conversations, and forbids force-push/deletion; admins are included. Auto-merge is enabled with zero mandatory approvals for this solo-maintainer project; the coordinator requests it only after classifying a PR as low risk.
 - Use the `grill-me` skill to interview and refine future non-trivial development plans in this project, as requested by the user; do this before implementation, not for trivial fixes.
 
 Environment evidence (recorded 2026-11-28, user approved the D: layout and continued work):
@@ -68,8 +69,8 @@ A. Development-environment/governance work
 
 B. Vietnamese IME work
 
-1. The user requested Windows Android tooling under `D:\vibe_coding\android-dev`; keep source/build work in the existing WSL project unless the user requests moving it. Verify the integration path and prepare an exact tool/install proposal; do not install or change system configuration before separate approval.
-2. Complete the first verified app slice: minimal Kotlin project, Gradle wrapper, debug build, and AVD installation. Record exact tool versions and checks in this repository.
+1. Windows Android tooling is installed under `D:\vibe_coding\android-dev`; source/build remains in the WSL app repository. The WSL-build/Windows-AVD path is verified.
+2. [DONE] First Kotlin/Gradle slice builds and installs on the AVD; versions and checks are recorded above.
 3. Add dictionary entry/CSV validation and unit tests for word ranking, exact 3-/4-word sentence matching, and no-match behavior.
 4. Add the transient FIFO queue and unit tests for enqueue, word consumption, sentence-window matching, and the agreed buffer-reset rules.
 5. Implement the IME-local input buffer and candidate groups. Verify that pending Hangul is not sent to the target editor if that remains the chosen boundary; only explicit commit actions call `InputConnection.commitText()`. Suppress candidates in sensitive fields.
@@ -77,24 +78,18 @@ B. Vietnamese IME work
 
 Risk and approval gates
 
-- Governance bootstrap: low risk and complete. It touched only the newly created sibling project; recovery would remove only that new project directory before app work. Verification is recorded above.
-- Android toolchain installation: elevated because it changes the developer system and may install SDK/emulator components. The selected candidate is WSL source/build plus Windows-hosted AVD; the integration path and available disk space are not verified. No installation has been authorized or performed. Report exact components, disk/system impact, recovery, and checks before installation; wait for explicit approval.
-- Candidate setup for approval (not executed): WSL user-space JDK 17 plus Android SDK build packages; use the repository Gradle wrapper rather than installing global Gradle. Install Windows Android Studio under `D:\vibe_coding\android-dev\studio`, SDK under `D:\vibe_coding\android-dev\sdk`, and one x86_64 AVD under that root using WHPX. Build in WSL, stage the APK under a Windows-mounted path, and install it with Windows `adb.exe`. Pin exact stable SDK/plugin versions when creating the app scaffold.
-- Setup impact and preconditions: Android Studio plus Emulator requires at least 16 GB free disk and recommends a 32 GB SSD; the Windows host reports Windows 11 Home, an Intel i9-11900F, and about 32 GiB RAM, but D: free disk was not verified. WSL's Android SDK adds more storage. Windows virtualization/WHPX readiness is unverified; enabling WHPX requires a reboot after the feature is installed. Do not change BIOS settings or disable WSL's Virtual Machine Platform without separate approval.
-- Setup recovery and verification: remove the user-level Android Studio/SDK/AVD and WSL JDK/SDK directories; if WHPX was enabled, reverting that feature may require another reboot. Verify WSL Java and Gradle build, Windows `emulator -accel-check`, `adb.exe devices`, and APK installation from the WSL build output. Stop before install if free space is insufficient, acceleration is unavailable, or BIOS changes are required.
-- IME input buffering and editor commit: elevated/uncertain, not low risk. A memory-only buffer avoids rewriting already committed text, but it changes normal keyboard expectations: pending Hangul may not appear in the target field, and input can be lost if the IME is stopped before an explicit commit. Affected components are the IME service/view, pending queue, `InputConnection`, and local dictionary. Typed input remains transient; no external service or deployment is planned.
-- The user approved strict editor-independent Hangul composition: the IME must maintain its own 2-beolsik composition and backspace state. Space queues a token; only explicit Vietnamese selection or “한글 그대로” for the oldest token commits text. An editor-visible composing region could delegate provisional display/caret behavior to `InputConnection`, but would expose unconfirmed Hangul to the target app. Add focused tests for composition/backspace; benchmark local candidate refresh against the existing p95 target before adding indexes or asynchronous machinery.
-- Earlier tracked-span replacement is not approved and is not the current proposal. Do not track offsets into or rewrite text already committed to the editor. Focus loss is treated as an attempt to commit raw Hangul only to the original still-valid connection; an invalid connection means discard. An unexpected process kill may still lose the memory-only buffer before a callback runs.
-- Recovery for the app slice: keep the pending buffer in memory only; never persist or log it. Never commit to a newly focused field. AVD verification is mandatory before device use; unexpected process termination retains a residual input-loss risk.
-- No remote repository creation, push, publication, or deployment is included without separate approval.
+- Governance bootstrap and Android toolchain setup are complete; user-level paths, versions, recovery, and verification evidence are recorded above. No BIOS changes or reboot were needed.
+- GitHub public publication and workflow setup were explicitly approved. `main` protection and auto-merge were enabled; recovery is possible through repository settings, but the public visibility may already have been cached or cloned. Do not revert visibility without a separate request.
+- IME input buffering and editor commit remain elevated/uncertain, not low risk. A memory-only buffer avoids rewriting already committed text but may lose pending input if the IME process stops before explicit commit. Keep pending input transient, never persist/log it, and never commit it to a newly focused field.
+- The user approved strict editor-independent Hangul composition: the IME must maintain its own 2-beolsik composition and backspace state. Space queues a token; only explicit Vietnamese selection or “한글 그대로” for the oldest token commits text. Test composition/backspace and focus loss; benchmark candidate refresh before optimizing.
+- No Play Store publication or signing-key setup is included; both need separate approval.
 
 Immediate next gates
 
-1. [DONE] WSL build + Windows AVD path verified; installable IME slice built, installed, and selected.
-2. [IN PROGRESS] Add PR test/build workflow with a 14-day APK artifact and version-tag-only private Release workflow; locally run Gradle tests/build and governance validator.
-3. [BLOCKED ON DIFF REVIEW] Inspect the complete initial commit candidate, create and push `main`, then verify private repo metadata and hosted checks. Do not push before the user reviews the actual staged diff.
-4. Check whether this private repo/account supports required branch checks and auto-merge. Enable low-risk auto-merge only with explicit machine-checkable eligibility and required CI; otherwise keep PR merge human-approved without changing visibility or billing.
-5. Grill-me and TDD the next app slice: Hangul composition/backspace and focus-loss behavior.
+1. [DONE] WSL build + Windows AVD verified; installable IME slice built, installed, and selected.
+2. [DONE] Public GitHub repo, PR CI with 14-day debug APK artifacts, tag-based Release workflow, protected `main`, auto-merge setting, and hosted Android CI build verified.
+3. [NEXT] Exercise a feature branch → PR → required Android/governance checks → coordinator-requested low-risk auto-merge. Do not create an always-on code-writing bot; the assistant creates PRs when implementing requested changes.
+4. Grill-me and TDD the next app slice: Hangul composition/backspace and focus-loss behavior.
 
 Verification commands after the app/toolchain exists
 
