@@ -19,11 +19,35 @@ DictionaryEntry(DictionaryType.SENTENCE, listOf("반다쯥더"), "bạn đã gi�
 DictionaryEntry(DictionaryType.SENTENCE, listOf("씬", "깜", "언"), "Xin cảm ơn")
 ```
 
-Use `WORD` for a word and `SENTENCE` for a complete phrase. Keep the Vietnamese
-value exactly as it should be inserted; omit punctuation when it should not be
-committed. A one-item `pronunciation` list matches a composing token by exact
-match, prefix, then (for words) a one-edit fallback. Multi-item sentence entries
-match completed tokens in order. `PendingTokenQueueTest` exercises the shipped
+### Recommended pronunciation-dictionary columns
+
+For maintaining a larger dictionary in a spreadsheet or CSV, use this four-column
+schema:
+
+| type | 베트남어 (`vietnamese`) | 한글 발음 (`hangul_pronunciation`) | 베트남어 한글 번역 (`korean_gloss`) |
+|---|---|---|---|
+| WORD | Xin chào | 씬짜오 | 안녕하세요 |
+| WORD | Cảm ơn | 깜언 | 감사합니다 |
+| WORD | bạn | 반 | 친구 / 당신 (문맥별) |
+| WORD | bánh đa | 반다 | 뜻 확인 후 입력 |
+| WORD | bánh mì | 반미 | 뜻 확인 후 입력 |
+| SENTENCE | bạn đã giúp đỡ | 반다쯥더 | 당신이 도와주었다 |
+| SENTENCE | Xin cảm ơn | 씬 깜 언 | 감사합니다 |
+
+`type` is `WORD` or `SENTENCE`. `vietnamese` is the exact candidate text to
+insert, including diacritics and only the punctuation wanted in the result.
+`hangul_pronunciation` is the Korean phonetic input. Separate multiple
+space-completed tokens with spaces; create a separate row for each alternate
+pronunciation. `korean_gloss` is the Korean meaning for people reviewing the
+entry.
+
+This four-column schema is for dictionary authoring; CSV/spreadsheet import is
+not implemented. The current runtime model is `DictionaryEntry(type,
+pronunciation, vietnamese)`: `hangul_pronunciation` maps to `pronunciation`
+(a list of sequential tokens), while `korean_gloss` is documentation-only and
+is not used by matching or insertion. `WORD` entries use exact, prefix, and
+one-edit fallback ranking. Multi-token `SENTENCE` entries currently match
+3–4 completed tokens in order. `PendingTokenQueueTest` exercises the shipped
 demo data and candidate ranking.
 
 Current sample results include `반 → bạn`, `반다 → bánh đa`, `반미 → bánh mì`,
